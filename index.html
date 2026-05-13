@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIで作れる時代に、何を作るか？ — VibeGenie講義スライド</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;600;700;800;900&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#FFFBF5;--bg-warm:#FFF7ED;--bg-alt:#FFF0DE;
+  --brand:#F97316;--brand-dark:#EA580C;--brand-light:#FDBA74;--brand-pale:#FED7AA;
+  --dark:#1F2937;--dark-deep:#111827;
+  --text:#1F2937;--text-sub:#4B5563;--text-light:#6B7280;
+  --card-bg:#FFFFFF;--border:#F3E8D8;
+  --sh:0 4px 24px rgba(249,115,22,.08);
+  --sh-lg:0 12px 40px rgba(249,115,22,.14);
+  --r:20px;--r-sm:14px;
+  --ja:'Noto Sans JP',sans-serif;
+  --en:'DM Sans',sans-serif;
+}
+html,body{height:100%;overflow:hidden;background:#000}
+body{font-family:var(--ja);-webkit-font-smoothing:antialiased}
+
+/* ===== SLIDE ENGINE ===== */
+.deck{position:relative;width:100vw;height:100vh}
+.slide{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;
+  transition:opacity .5s ease,transform .5s ease;
+  transform:translateX(40px);
+  overflow:hidden;
+}
+.slide.active{opacity:1;visibility:visible;transform:none;z-index:2}
+.slide.prev{opacity:0;visibility:hidden;transform:translateX(-40px)}
+
+.slide-inner{
+  width:min(1280px,94vw);
+  max-height:94vh;
+  padding:3rem 5vw;
+  position:relative;
+}
+
+/* ===== BACKGROUNDS ===== */
+.bg-cream{background:var(--bg)}
+.bg-warm{background:var(--bg-warm)}
+.bg-alt{background:var(--bg-alt)}
+.bg-dark{background:linear-gradient(160deg,#FFF7ED 0%,#FFE8CC 100%)}
+.bg-dark .slide-inner{color:var(--text)}
+.bg-dark .sub{color:var(--text-sub)}
+.bg-dark .label{color:var(--brand);border-color:rgba(249,115,22,.25);background:rgba(249,115,22,.06)}
+.bg-dark h1,.bg-dark h2{color:var(--text)}
+.bg-dark .card{background:#fff;border-color:var(--border)}
+.bg-dark .card:hover{background:#fff;box-shadow:var(--sh-lg)}
+.bg-dark .item{background:#fff;border-color:var(--border);color:var(--text)}
+.bg-dark .quote-box{background:rgba(249,115,22,.05);color:var(--text)}
+.bg-dark .flow-step{background:#fff;border-color:var(--border);color:var(--text)}
+.bg-brand{background:linear-gradient(145deg,var(--brand),var(--brand-dark))}
+.bg-brand .slide-inner{color:#fff}
+.bg-brand h1,.bg-brand h2{color:#fff}
+
+/* ===== TYPOGRAPHY — PRESENTATION SCALE ===== */
+.label{
+  display:inline-block;
+  font-family:var(--en);font-size:1rem;font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;
+  color:var(--brand);
+  padding:.45rem 1.4rem;
+  border:1.5px solid rgba(249,115,22,.25);
+  border-radius:50px;
+  margin-bottom:1.5rem;
+}
+h1{font-size:clamp(2.6rem,5.5vw,4rem);font-weight:800;line-height:1.45;letter-spacing:-.02em;color:var(--text)}
+h2{font-size:clamp(2.2rem,4.5vw,3.2rem);font-weight:700;line-height:1.45;letter-spacing:-.015em;color:var(--text)}
+h3{font-size:1.4rem;font-weight:700;color:var(--text);line-height:1.55}
+.sub{font-size:1.3rem;color:var(--text-sub);line-height:1.85;margin-top:1.2rem;max-width:800px}
+.sub-sm{font-size:1.1rem;color:var(--text-sub);line-height:1.8}
+.em-brand{color:var(--brand)}
+.em-line{border-bottom:3px solid var(--brand-light);padding-bottom:2px}
+
+/* ===== QUOTE BOX ===== */
+.quote-box{
+  margin-top:2rem;
+  padding:1.8rem 2.5rem;
+  background:rgba(249,115,22,.05);
+  border-left:5px solid var(--brand);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  font-size:1.35rem;
+  font-weight:600;
+  color:var(--text);
+  line-height:1.8;
+}
+
+/* ===== CARDS ===== */
+.card{
+  background:var(--card-bg);
+  border:1.5px solid var(--border);
+  border-radius:var(--r);
+  padding:2rem 2rem;
+  box-shadow:var(--sh);
+  transition:all .3s;
+}
+.card:hover{box-shadow:var(--sh-lg);transform:translateY(-2px)}
+
+/* ===== GRID LAYOUTS ===== */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2.5rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;margin-top:2.5rem}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2rem;margin-top:2.5rem}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center}
+.two-col-wide{display:grid;grid-template-columns:1.2fr .8fr;gap:3.5rem;align-items:center}
+
+/* ===== LIST ITEMS ===== */
+.item-list{margin-top:1.5rem;display:flex;flex-direction:column;gap:.9rem}
+.item{
+  display:flex;align-items:flex-start;gap:1rem;
+  padding:1.2rem 1.5rem;
+  background:var(--card-bg);
+  border:1.5px solid var(--border);
+  border-radius:var(--r-sm);
+  font-size:1.15rem;color:var(--text);line-height:1.7;
+}
+.item-dot{width:10px;height:10px;border-radius:50%;background:var(--brand);flex-shrink:0;margin-top:10px}
+
+/* ===== NUMBERED CARDS ===== */
+.num{
+  font-family:var(--en);font-size:2.6rem;font-weight:800;
+  color:var(--brand-pale);line-height:1;margin-bottom:.5rem;
+}
+.card h3{margin-bottom:.5rem}
+.card .sub-sm{margin-top:0}
+
+/* ===== FLOW / PIPELINE ===== */
+.flow{display:flex;align-items:center;gap:.7rem;margin-top:2.5rem;flex-wrap:wrap;justify-content:center}
+.flow-step{
+  padding:.85rem 1.5rem;
+  background:var(--card-bg);
+  border:1.5px solid var(--border);
+  border-radius:50px;
+  font-size:1.05rem;font-weight:600;
+  color:var(--text);
+  white-space:nowrap;
+}
+.flow-arrow{color:var(--brand);font-size:1.5rem;font-weight:700}
+
+/* ===== COMPARISON ===== */
+.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:2rem;margin-top:2.5rem;align-items:start}
+.compare-vs{
+  font-family:var(--en);font-size:1.1rem;font-weight:700;
+  color:var(--brand);text-align:center;
+  padding:.6rem 1rem;
+  background:rgba(249,115,22,.08);
+  border-radius:50px;
+  align-self:center;
+}
+.compare-box{padding:2.5rem;border-radius:var(--r);text-align:center}
+.compare-box.before{background:#f3f4f6;border:1.5px solid #e5e7eb}
+.compare-box.after{background:rgba(249,115,22,.05);border:2.5px solid var(--brand-light)}
+.compare-box h3{margin-bottom:1rem;font-size:1.3rem}
+
+/* ===== BEFORE/AFTER TABLE ===== */
+.ba-table{margin-top:2.5rem;border-radius:var(--r);overflow:hidden;border:1.5px solid var(--border)}
+.ba-row{display:grid;grid-template-columns:.35fr 1fr 1fr;border-bottom:1px solid var(--border)}
+.ba-row:last-child{border-bottom:none}
+.ba-head{background:rgba(249,115,22,.06)}
+.ba-head .ba-cell{font-weight:700;font-size:1rem;color:var(--text-sub);letter-spacing:.05em;text-transform:uppercase}
+.ba-cell{padding:1.1rem 1.5rem;font-size:1.1rem;line-height:1.6;color:var(--text)}
+.ba-cell:first-child{font-weight:600;color:var(--text-sub);background:rgba(249,115,22,.03)}
+.ba-cell.highlight{color:var(--brand);font-weight:600}
+
+/* ===== DEMO PLACEHOLDER ===== */
+.demo-frame{
+  margin-top:2rem;
+  border:2.5px dashed var(--brand-light);
+  border-radius:var(--r);
+  padding:3.5rem 2rem;
+  text-align:center;
+  background:rgba(249,115,22,.03);
+}
+.demo-frame .demo-icon{font-size:3rem;margin-bottom:1rem}
+.demo-frame p{font-size:1.1rem;color:var(--text-sub)}
+
+/* ===== SWIPE MOCK ===== */
+.swipe-area{display:flex;gap:2rem;align-items:center;justify-content:center;margin-top:2.5rem}
+.swipe-card{
+  width:280px;padding:2.5rem 2rem;
+  background:var(--card-bg);border:1.5px solid var(--border);
+  border-radius:var(--r);box-shadow:var(--sh-lg);
+  text-align:center;
+  transform:rotate(-2deg);
+  transition:all .3s;
+}
+.swipe-card:hover{transform:rotate(0) scale(1.03)}
+.swipe-card h4{font-size:1.25rem;margin-bottom:.5rem}
+.swipe-card p{font-size:1rem;color:var(--text-sub)}
+.swipe-btn{
+  width:64px;height:64px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;border:none;cursor:default;
+  font-weight:700;
+}
+.swipe-no{background:#fee2e2;color:#ef4444}
+.swipe-yes{background:#dcfce7;color:#22c55e}
+
+/* ===== WORK SECTION ===== */
+.work-box{
+  margin-top:2.5rem;padding:2.5rem 3rem;
+  background:linear-gradient(135deg,rgba(249,115,22,.05),rgba(253,186,116,.08));
+  border:2.5px solid var(--brand-light);
+  border-radius:var(--r);
+  text-align:center;
+}
+.work-box h3{color:var(--brand);margin-bottom:.8rem;font-size:1.4rem}
+.work-box p{font-size:1.15rem;color:var(--text-sub);line-height:1.85}
+
+/* ===== STEP CIRCLES (vertical timeline) ===== */
+.timeline{margin-top:2.5rem;display:flex;flex-direction:column;gap:.6rem;position:relative;padding-left:3.5rem}
+.timeline::before{content:'';position:absolute;left:18px;top:20px;bottom:20px;width:3px;background:linear-gradient(var(--brand-light),var(--brand))}
+.tl-item{display:flex;align-items:flex-start;gap:1.2rem;position:relative}
+.tl-dot{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--brand);color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--en);font-size:.95rem;font-weight:700;
+  flex-shrink:0;position:absolute;left:-3.5rem;
+  box-shadow:0 3px 12px rgba(249,115,22,.2);
+}
+.tl-text{padding:.4rem 0 1.5rem}
+.tl-text h4{font-size:1.25rem;font-weight:600}
+.tl-text p{font-size:1.05rem;color:var(--text-sub)}
+
+/* ===== CTA BUTTON ===== */
+.cta-btn{
+  display:inline-flex;align-items:center;gap:.6rem;
+  padding:1.1rem 2.8rem;margin-top:2rem;
+  background:var(--brand);color:#fff;
+  font-size:1.2rem;font-weight:700;
+  border:none;border-radius:50px;
+  box-shadow:0 6px 24px rgba(249,115,22,.3);
+  cursor:default;
+}
+
+/* ===== SPEAKER NOTES ===== */
+.notes{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(17,24,39,.95);
+  color:rgba(255,255,255,.85);
+  font-size:.95rem;line-height:1.7;
+  padding:1rem 2.5rem;
+  transform:translateY(100%);
+  transition:transform .3s;
+  z-index:100;
+  max-height:30vh;
+  overflow-y:auto;
+  backdrop-filter:blur(10px);
+}
+.notes.show{transform:none}
+.notes-label{font-family:var(--en);font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-light);margin-bottom:.4rem}
+
+/* ===== CONTROLS ===== */
+.controls{
+  position:fixed;bottom:1.5rem;right:2rem;
+  display:flex;gap:.6rem;z-index:200;
+}
+.ctrl-btn{
+  width:48px;height:48px;border-radius:50%;
+  background:rgba(31,41,55,.75);color:#fff;
+  border:none;cursor:pointer;
+  font-size:1.2rem;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(10px);
+  transition:all .2s;
+}
+.ctrl-btn:hover{background:var(--brand)}
+.progress-bar{
+  position:fixed;top:0;left:0;height:4px;
+  background:linear-gradient(90deg,var(--brand-light),var(--brand));
+  z-index:200;transition:width .4s;
+}
+.slide-counter{
+  position:fixed;top:1.2rem;right:2rem;
+  font-family:var(--en);font-size:.9rem;font-weight:600;
+  color:rgba(31,41,55,.35);z-index:200;
+  background:rgba(31,41,55,.06);
+  padding:.35rem .9rem;border-radius:50px;
+  backdrop-filter:blur(6px);
+}
+
+/* ===== DECORATIVE ===== */
+.glow{
+  position:absolute;width:500px;height:500px;border-radius:50%;
+  background:radial-gradient(circle,rgba(249,115,22,.1) 0%,transparent 60%);
+  pointer-events:none;
+}
+.glow-tr{top:-200px;right:-200px}
+.glow-bl{bottom:-200px;left:-200px}
+
+/* ===== TAGS ===== */
+.tag{
+  display:inline-block;padding:.4rem 1rem;
+  background:rgba(249,115,22,.07);
+  border:1.5px solid rgba(249,115,22,.18);
+  border-radius:50px;
+  font-size:1rem;font-weight:500;color:var(--brand);
+  margin:.25rem .2rem;
+}
+
+/* ===== ICON CIRCLE ===== */
+.icon-circ{
+  width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(135deg,var(--brand-light),var(--brand));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.7rem;margin-bottom:1rem;
+  box-shadow:0 6px 18px rgba(249,115,22,.18);
+}
+
+/* ===== MVP mini cards ===== */
+.mini-card{
+  padding:1rem 1.3rem;
+  background:var(--bg-warm);
+  border:1.5px solid var(--border);
+  border-radius:var(--r-sm);
+  font-size:1.1rem;
+  color:var(--text);
+  text-align:center;
+  font-weight:500;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .slide-inner{padding:2rem 1.5rem}
+  .g2,.g3,.two-col,.two-col-wide{grid-template-columns:1fr}
+  .compare{grid-template-columns:1fr}
+  .compare-vs{margin:.5rem 0}
+  .flow{flex-direction:column}
+  .flow-arrow{transform:rotate(90deg)}
+  .swipe-area{flex-direction:column}
+  .ba-row{grid-template-columns:1fr}
+  .g5{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<div class="deck" id="deck">
+
+<!-- ============================================ -->
+<!-- SLIDE 1: 表紙 -->
+<!-- ============================================ -->
+<div class="slide bg-warm active" data-notes="皆さん、こんにちは。今日の講義は「AIで作れる時代に、何を作るか？」というテーマでお話しします。最近、生成AIを使ってアプリを作ったという話を聞くことが増えましたよね。でも今日お伝えしたいのは、作り方の話ではありません。「そもそも何を作るべきか」——この問いについて、一緒に考えていきたいと思います。60分間、どうぞよろしくお願いします。">
+  <div class="glow glow-tr"></div>
+  <div class="glow glow-bl"></div>
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Online Lecture — 60min</p>
+    <h1 style="margin-bottom:.6rem">AIで作れる時代に、<br><span class="em-brand">何を作るか？</span></h1>
+    <p class="sub" style="margin:1rem auto 0;text-align:center">VibeGenieで見つける個人開発アイデアのつくり方</p>
+    <div style="margin-top:2.5rem;display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+      <span class="tag">🪔 VibeGenie</span>
+      <span class="tag">個人開発</span>
+      <span class="tag">AI開発ツール</span>
+      <span class="tag">アイデア発見</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 2: 今日の問い -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="まず最初に、今日の講義を貫く問いを1つ投げかけさせてください。AIでアプリが作れるようになった時代に、私たちは何を作ればいいのか？ 皆さんの中にも「AIツールは触ってみたけど、何を作ればいいか分からない」という方、多いんじゃないでしょうか。今日は「作り方」ではなく「作るものの見つけ方」を一緒に考えていきます。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Today's Question</p>
+    <h2 style="max-width:860px;margin:0 auto">AIでアプリが作れるようになった時代に、<br>私たちは<span class="em-brand">何を作ればいいのか？</span></h2>
+    <p class="sub" style="text-align:center;margin:2rem auto 0;font-size:1.4rem">この講義では、「作り方」ではなく「<strong>作るものの見つけ方</strong>」を扱います。</p>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 3: 最近よく見る変化 -->
+<!-- ============================================ -->
+<div class="slide bg-warm" data-notes="ここ半年くらいで、こんな話をSNSでよく見かけるようになりましたよね。「週末でWebサービスを作った」「Codexでプロトタイプを作った」「Cursorで爆速で実装した」…… 少し前なら考えられなかったことが、当たり前になりつつあります。開発のハードルは、確実に下がっています。皆さんもそう感じませんか？">
+  <div class="slide-inner">
+    <p class="label">Landscape</p>
+    <h2>「AIでアプリを作った」が<br><span class="em-brand">日常</span>になりつつある</h2>
+    <div class="g2">
+      <div class="item-list">
+        <div class="item"><div class="item-dot"></div>週末でWebサービスを作った</div>
+        <div class="item"><div class="item-dot"></div>Codexでプロトタイプを作った</div>
+        <div class="item"><div class="item-dot"></div>Claude Codeでアプリを修正した</div>
+        <div class="item"><div class="item-dot"></div>Lovableで画面を作った</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;height:100%">
+        <div class="quote-box" style="text-align:center;font-size:1.6rem;padding:3rem 2.5rem;width:100%">
+          開発のハードルは、<br><strong>確実に下がっている。</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 4: でも、次に来る課題 -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="でもですね、作れるようになったからといって安心はできません。むしろ次に来る課題は、「何を作るか」なんです。以前は「アプリを作ること」自体が難しかったので、作れるだけで価値がありました。でも今は作れる人が増えた。すると、差がつくのは「何を作るか」なんですよね。">
+  <div class="slide-inner">
+    <p class="label">Next Challenge</p>
+    <h2>作れるようになると、<br>次に困るのは<span class="em-brand">「何を作るか」</span></h2>
+    <div class="compare">
+      <div class="compare-box before">
+        <p style="font-size:.75rem;font-weight:600;color:var(--text-sub);margin-bottom:.5rem">BEFORE</p>
+        <h3>アプリを作るのが<br>難しい</h3>
+        <p class="sub-sm" style="margin-top:.5rem">技術力 = 参入障壁</p>
+      </div>
+      <div class="compare-vs">→</div>
+      <div class="compare-box after">
+        <p style="font-size:.75rem;font-weight:600;color:var(--brand);margin-bottom:.5rem">AFTER</p>
+        <h3>アプリは作れる。<br>でも、<span class="em-brand">作るものが見つからない</span></h3>
+        <p class="sub-sm" style="margin-top:.5rem">企画力 = 差別化ポイント</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 5: 作れることと使われることは別 -->
+<!-- ============================================ -->
+<div class="slide bg-dark" data-notes="ここで大事なことを1つ。完成したアプリと、使われるアプリは別物です。作ること自体は簡単になりました。でも「使われる理由」は、AIが自動で作ってはくれません。誰の、どんな課題を、どの瞬間に解決するのか。これを考えないと、作っても誰にも使われないアプリになってしまいます。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Key Insight</p>
+    <h2>完成したアプリ <span style="color:var(--brand)">≠</span> 使われるアプリ</h2>
+    <div class="g3" style="max-width:900px;margin:2.5rem auto 0">
+      <div class="card" style="text-align:center">
+        <div class="icon-circ" style="margin:0 auto 1rem">⚡</div>
+        <h3>作ることは<br>簡単になる</h3>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="icon-circ" style="margin:0 auto 1rem">❓</div>
+        <h3>使われる理由は<br>自動では生まれない</h3>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="icon-circ" style="margin:0 auto 1rem">🎯</div>
+        <h3>誰の・どんな課題を<br>どの瞬間に解くか</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 6: 差がつくもの -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="では、AI時代の個人開発で何が差になるのか。答えは「見つける力」です。3つのポイントがあります。まず、誰の困りごとを見るか。次に、どんな切り口で捉えるか。そして、どこまで小さく試せるか。技術力ではなく、この3つを意識できるかどうかが、成功と失敗を分けます。これからの個人開発は、作る力より、見つける力が差になります。">
+  <div class="slide-inner">
+    <p class="label">Competitive Edge</p>
+    <h2>これから差がつくのは<br><span class="em-brand">「見つける力」</span></h2>
+    <div class="g3">
+      <div class="card" style="text-align:center;padding:2rem 1.2rem">
+        <div class="num">01</div>
+        <h3>誰の困りごとを<br>見るか</h3>
+        <p class="sub-sm" style="margin-top:.5rem">ユーザー像の解像度</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem 1.2rem">
+        <div class="num">02</div>
+        <h3>どんな切り口で<br>捉えるか</h3>
+        <p class="sub-sm" style="margin-top:.5rem">問題の言語化と構造化</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem 1.2rem">
+        <div class="num">03</div>
+        <h3>どこまで小さく<br>試せるか</h3>
+        <p class="sub-sm" style="margin-top:.5rem">MVPの設計力</p>
+      </div>
+    </div>
+    <div class="quote-box" style="margin-top:1.5rem;text-align:center">
+      これからの個人開発は、<strong>作る力より、見つける力が差になります。</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 7: よくある失敗パターン -->
+<!-- ============================================ -->
+<div class="slide bg-warm" data-notes="個人開発の失敗パターンを整理してみましょう。技術が面白いからと技術起点で作ってしまう。自分だけが欲しいものになっている。大きすぎるサービスを構想する。誰に売るかが曖昧。最初から完成形を目指す。これらの失敗、実はコードを書く前に起きているんです。個人開発の失敗は、コードを書く前にだいたい決まっています。">
+  <div class="slide-inner">
+    <p class="label">Common Pitfalls</p>
+    <h2>個人開発は、コードを書く前に<br><span class="em-brand">失敗する</span>ことがある</h2>
+    <div class="g2">
+      <div class="item-list">
+        <div class="item"><div class="item-dot"></div>技術起点で作ってしまう</div>
+        <div class="item"><div class="item-dot"></div>自分だけが欲しいものになる</div>
+        <div class="item"><div class="item-dot"></div>大きすぎるサービスを考える</div>
+        <div class="item"><div class="item-dot"></div>誰に売るかが曖昧</div>
+        <div class="item"><div class="item-dot"></div>最初から完成形を目指す</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;height:100%">
+        <div class="quote-box" style="text-align:center;font-size:1.5rem;padding:3rem 2.5rem;width:100%">
+          個人開発の失敗は、<br><strong>コードを書く前にだいたい<br>決まっています。</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 8: 良いアイデアは「問い」から -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="では良いアイデアはどこから来るのか。それは「良い問い」からです。誰が困っているのか？ どんな瞬間に困っているのか？ 今はどう解決しているのか？ なぜ既存サービスでは足りないのか？ 最小で試すなら何を作るべきか？ この5つの問いに答えられると、アイデアの質がグッと上がります。アイデアはひらめきではなく、問いの設計です。">
+  <div class="slide-inner">
+    <p class="label">Idea Design</p>
+    <h2>良いアプリは、<br><span class="em-brand">良い問い</span>から生まれる</h2>
+    <div class="g2">
+      <div>
+        <div class="item-list">
+          <div class="item"><div class="item-dot"></div>誰が困っているのか？</div>
+          <div class="item"><div class="item-dot"></div>どんな瞬間に困っているのか？</div>
+          <div class="item"><div class="item-dot"></div>今はどう解決しているのか？</div>
+          <div class="item"><div class="item-dot"></div>なぜ既存サービスでは足りないのか？</div>
+          <div class="item"><div class="item-dot"></div>最小で試すなら何を作るべきか？</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;height:100%">
+        <div class="quote-box" style="text-align:center;font-size:1.5rem;padding:3rem 2.5rem;width:100%">
+          アイデアはひらめきではなく、<br><strong>問いの設計です。</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 9: ミニワーク -->
+<!-- ============================================ -->
+<div class="slide bg-alt" data-notes="ここで1つ、簡単なワークをやってみましょう。30秒で結構です。最近、自分が「ちょっと面倒だな」と思った作業を1つだけ思い浮かべてみてください。チャットに書いてもらってもいいですし、メモでもOKです。仕事のことでも、プライベートのことでも。些細なことで大丈夫です。……いかがですか？ 実はその「面倒」が、個人開発アイデアの種になります。後半でこれを使って考えてみましょう。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Mini Work — 30sec</p>
+    <h2>🖊 ミニワーク</h2>
+    <div class="work-box">
+      <h3>最近、自分が「ちょっと面倒だな」と思った作業を<br>1つだけ書き出してみてください</h3>
+      <p style="margin-top:.8rem">仕事でもプライベートでもOK。些細なことで大丈夫です。<br>チャット欄に書いてみてください。</p>
+    </div>
+    <p class="sub" style="text-align:center;margin:1.5rem auto 0;font-size:.95rem">
+      その「面倒」が、<strong>個人開発アイデアの種</strong>になるかもしれません。
+    </p>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 10: VibeGenieとは？ -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="さて、ここまで「何を作るかが大事」「良い問いが重要」という話をしてきました。では、その「問い」をどう整理すればいいのか。その1つの答えとして、VibeGenieというサービスをご紹介します。VibeGenieは、質問とスワイプを通じて、個人開発アイデアを発見し、企画・MVP・開発プロンプトへ整理するサービスです。AI開発ツールに渡す前の「企画の翻訳機」と思ってもらえれば分かりやすいかと思います。">
+  <div class="slide-inner">
+    <p class="label">Introducing</p>
+    <div class="two-col" style="margin-top:.5rem">
+      <div>
+        <h2>🪔 VibeGenieは、<br>作りたいアプリを<br>見つける<span class="em-brand">相棒</span></h2>
+        <p class="sub">質問とスワイプを通じて、個人開発アイデアを発見し、企画・MVP・開発プロンプトへ整理するサービスです。</p>
+      </div>
+      <div class="quote-box" style="margin-top:0;font-size:1.4rem;padding:2.5rem;text-align:center">
+        VibeGenieは、<br>AI開発ツールに渡す前の<br><strong>「企画の翻訳機」</strong>です。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 11: VibeGenieの体験イメージ -->
+<!-- ============================================ -->
+<div class="slide bg-warm" data-notes="VibeGenieの使い方はシンプルです。まず興味領域を選びます。次に悩みや課題を選択。そこからアイデアがカード形式で表示されて、Tinderのようにスワイプして、直感的に「あり」「なし」を選べます。方向性が絞れたら、それを企画書と開発プロンプトに変換してくれる。この一連の流れで、「何を作ればいいか分からない」を解消します。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Experience</p>
+    <h2>質問に答える。スワイプする。<br><span class="em-brand">アイデアが見つかる。</span></h2>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-top:3rem;align-items:center;max-width:1100px;margin-left:auto;margin-right:auto">
+      <div class="flow-step" style="text-align:center;padding:1rem;font-size:1.05rem">① 興味領域を選ぶ</div>
+      <div class="flow-step" style="text-align:center;padding:1rem;font-size:1.05rem">② 悩み・課題を選ぶ</div>
+      <div class="flow-step" style="text-align:center;padding:1rem;font-size:1.05rem">③ アイデアをスワイプ</div>
+      <div class="flow-step" style="text-align:center;padding:1rem;font-size:1.05rem">④ 方向性を絞る</div>
+      <div class="flow-step" style="text-align:center;padding:1rem;font-size:1.05rem">⑤ プロンプトに変換</div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:.5rem;margin-top:.6rem">
+      <svg width="80%" height="24" viewBox="0 0 800 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 12 H780" stroke="var(--brand-light)" stroke-width="2" stroke-dasharray="6 4"/>
+        <polygon points="780,6 792,12 780,18" fill="var(--brand)"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 12: 3つの特徴 -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="VibeGenieの特徴を3つのキーワードでお伝えします。1つ目はアキネーター的な質問体験。質問に答えていくことで、自分でも気づいていなかった興味や課題が掘り起こされます。2つ目はTinder的なスワイプ。直感で「あり・なし」を選べるので、考えすぎずにアイデアを評価できます。3つ目は開発プロンプト化。選んだアイデアを、CodexやClaude Codeにそのまま渡せる形に整理してくれます。">
+  <div class="slide-inner">
+    <p class="label">Features</p>
+    <h2>VibeGenieの<span class="em-brand">3つの特徴</span></h2>
+    <div class="g3">
+      <div class="card" style="text-align:center;padding:2rem 1.2rem">
+        <div class="icon-circ" style="margin:0 auto .8rem">🔮</div>
+        <h3>アキネーター的<br>質問</h3>
+        <p class="sub-sm" style="margin-top:.5rem">自分の興味・課題を<br>深掘りする</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem 1.2rem">
+        <div class="icon-circ" style="margin:0 auto .8rem">👆</div>
+        <h3>Tinder的<br>スワイプ</h3>
+        <p class="sub-sm" style="margin-top:.5rem">直感で<br>あり・なしを選べる</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem 1.2rem">
+        <div class="icon-circ" style="margin:0 auto .8rem">📋</div>
+        <h3>開発プロンプト<br>化</h3>
+        <p class="sub-sm" style="margin-top:.5rem">Codex / Claude Codeに<br>渡せる形に整理</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 13: VibeGenieが解決する悩み -->
+<!-- ============================================ -->
+<div class="slide bg-dark" data-notes="VibeGenieが解決するのは、こんな悩みです。AI開発ツールは触れるけど作るものがない。アイデアが散らかってまとまらない。MVPに落とし込めない。ターゲットが曖昧。開発プロンプトに何を書けばいいか分からない。皆さん、どれか1つくらい当てはまりませんか？ これ、全部VibeGenieの守備範囲です。">
+  <div class="slide-inner">
+    <p class="label">Pain Points</p>
+    <h2>こんな悩みを<span class="em-brand">解決</span>します</h2>
+    <div class="item-list">
+      <div class="item"><div class="item-dot"></div>AI開発ツールは触れるが、作るものがない</div>
+      <div class="item"><div class="item-dot"></div>アイデアが散らかってまとまらない</div>
+      <div class="item"><div class="item-dot"></div>MVPに落とし込めない</div>
+      <div class="item"><div class="item-dot"></div>ターゲットが曖昧</div>
+      <div class="item"><div class="item-dot"></div>開発プロンプトに何を書けばいいかわからない</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 14: 実演デモ -->
+<!-- ============================================ -->
+<div class="slide bg-warm" data-notes="では具体的なイメージを見てみましょう。例えば「SNS投稿に悩む人向けのアプリ」を見つけるケースです。興味領域として「SNS運用」を選んで、課題として「投稿ネタが続かない」を選ぶ。対象は「個人事業主・小規模事業者」。するとVibeGenieが、投稿ネタ診断アプリ、炎上しにくい投稿チェックツール、リール台本メーカーといったアイデアを出してくれます。ここからスワイプで絞っていきます。">
+  <div class="slide-inner">
+    <p class="label">Demo</p>
+    <h2>例：SNS投稿に悩む人向け<br>アプリを<span class="em-brand">見つける</span></h2>
+    <div class="two-col">
+      <div>
+        <h3 style="margin-bottom:1rem;font-size:1rem">入力例</h3>
+        <div class="item-list" style="margin-top:0">
+          <div class="item"><div class="item-dot"></div>興味領域：SNS運用</div>
+          <div class="item"><div class="item-dot"></div>課題：投稿ネタが続かない</div>
+          <div class="item"><div class="item-dot"></div>対象：個人事業主・小規模事業者</div>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:1rem;font-size:1rem">出力されるアイデア</h3>
+        <div style="display:flex;flex-direction:column;gap:.6rem">
+          <div class="mini-card">📱 投稿ネタ診断アプリ</div>
+          <div class="mini-card">🛡 炎上しにくい投稿チェックツール</div>
+          <div class="mini-card">🎬 リール台本メーカー</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 15: デモ画面キャプチャ枠 -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="ここで実際の画面をお見せします。こちらがVibeGenieの画面イメージです。左右にスワイプするだけで、直感的にアイデアを評価できます。面白そうなら右へ、ピンとこなければ左へ。「面白い」「自分が欲しい」「売れそう」「作れそう」——こういった軸で、直感と論理の両方からアイデアを絞り込めます。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Live Demo</p>
+    <h2>「あり」「なし」の直感が、<br><span class="em-brand">企画を育てる</span></h2>
+    <div class="swipe-area">
+      <div class="swipe-btn swipe-no">✕</div>
+      <div class="swipe-card">
+        <h4>投稿ネタ診断アプリ</h4>
+        <p>業種・ターゲット・季節から<br>投稿ネタを自動提案</p>
+        <div style="margin-top:.8rem;display:flex;gap:.3rem;justify-content:center;flex-wrap:wrap">
+          <span class="tag" style="font-size:.7rem">面白い</span>
+          <span class="tag" style="font-size:.7rem">作れそう</span>
+          <span class="tag" style="font-size:.7rem">売れそう</span>
+        </div>
+      </div>
+      <div class="swipe-btn swipe-yes">♡</div>
+    </div>
+    <div class="demo-frame" style="margin-top:1.5rem">
+      <div class="demo-icon">📱</div>
+      <p>デモ画面キャプチャ挿入エリア<br><span style="font-size:.8rem;color:var(--text-light)">※ 実際のVibeGenie画面をスクリーンショットで挿入</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 16: アイデアを企画に変える -->
+<!-- ============================================ -->
+<div class="slide bg-warm" data-notes="スワイプでアイデアが絞れたら、次のステップです。VibeGenieは、思いつきを「作れる企画」に変換してくれます。サービス名案、想定ユーザー、解決する課題、MVP機能、画面構成、技術構成、開発プロンプト、最初の検証方法。これだけ整理できれば、もう開発に着手できますよね。">
+  <div class="slide-inner">
+    <p class="label">Output</p>
+    <h2>思いつきを、<br><span class="em-brand">作れる企画</span>に変換する</h2>
+    <p class="sub">VibeGenieが整理する項目：</p>
+    <div class="g2" style="margin-top:1.2rem">
+      <div style="display:flex;flex-direction:column;gap:.5rem">
+        <div class="mini-card" style="text-align:left;padding:.65rem 1rem">📌 サービス名案</div>
+        <div class="mini-card" style="text-align:left;padding:.65rem 1rem">👤 想定ユーザー</div>
+        <div class="mini-card" style="text-align:left;padding:.65rem 1rem">🎯 解決する課題</div>
+        <div class="mini-card" style="text-align:left;padding:.65rem 1rem">⚡ MVP機能</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.5rem">
+        <div class="mini-card" style="text-align:left;padding:.65rem 1rem">🖥 画面構成</div>
+        <div class="mini-card" style="text-align:left;padding:.65rem 1rem">🔧 技術構成</div>
+        <div class="mini-card" style="text-align:left;padding:.65rem 1rem">📋 開発プロンプト</div>
+        <div class="mini-card" style="text-align:left;padding:.65rem 1rem">🧪 最初の検証方法</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 17: AI開発ツールへの接続 -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="VibeGenieの位置づけをもう少し明確にしますね。VibeGenieは、AI開発ツールの「前工程」を担うサービスです。課題から始まり、問いを設計し、アイデアを発見し、企画に整理し、MVPを定義し、開発プロンプトを生成する。その先で、CodexやClaude Code、Cursorといったツールに渡してプロトタイプを作る。このパイプライン全体をスムーズにつなぐのが、VibeGenieの役割です。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Pipeline</p>
+    <h2>VibeGenieは、<br>AI開発ツールの<span class="em-brand">前工程</span>を担う</h2>
+    <div class="flow" style="margin-top:2.5rem">
+      <div class="flow-step" style="background:rgba(249,115,22,.06);border-color:var(--brand-light)">課題</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:rgba(249,115,22,.06);border-color:var(--brand-light)">問い</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:rgba(249,115,22,.06);border-color:var(--brand-light)">アイデア</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:rgba(249,115,22,.1);border-color:var(--brand)">MVP</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:rgba(249,115,22,.1);border-color:var(--brand)">開発プロンプト</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" style="background:var(--dark);color:#fff;border-color:var(--dark)">アプリ</div>
+    </div>
+    <div style="margin-top:2rem;display:flex;gap:1rem;justify-content:center;align-items:center;flex-wrap:wrap">
+      <span style="font-size:.85rem;color:var(--text-sub);font-weight:500;padding:.4rem .8rem;background:rgba(249,115,22,.04);border-radius:50px">🪔 VibeGenie</span>
+      <span style="font-size:.85rem;color:var(--text-light)">＋</span>
+      <span style="font-size:.85rem;color:var(--text-sub);font-weight:500;padding:.4rem .8rem;background:rgba(31,41,55,.04);border-radius:50px">Codex / Claude Code / Cursor</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 18: 比較表 -->
+<!-- ============================================ -->
+<div class="slide bg-warm" data-notes="ここで、従来の個人開発とAI時代の個人開発を比較してみましょう。発想方法、開発期間、失敗のコスト、重要なスキル、検証速度——すべてが変わっています。特に注目してほしいのは「重要なスキル」の列。従来はコーディング力が重要でしたが、AI時代は課題発見力が重要になります。">
+  <div class="slide-inner">
+    <p class="label">Comparison</p>
+    <h2>従来 vs <span class="em-brand">AI時代</span>の個人開発</h2>
+    <div class="ba-table" style="margin-top:1.8rem">
+      <div class="ba-row ba-head">
+        <div class="ba-cell"></div>
+        <div class="ba-cell">従来の個人開発</div>
+        <div class="ba-cell">AI時代の個人開発</div>
+      </div>
+      <div class="ba-row">
+        <div class="ba-cell">発想方法</div>
+        <div class="ba-cell">自分の経験から考える</div>
+        <div class="ba-cell highlight">AIと対話しながら発見する</div>
+      </div>
+      <div class="ba-row">
+        <div class="ba-cell">開発期間</div>
+        <div class="ba-cell">数ヶ月</div>
+        <div class="ba-cell highlight">数日〜1週間</div>
+      </div>
+      <div class="ba-row">
+        <div class="ba-cell">失敗コスト</div>
+        <div class="ba-cell">高い（時間・労力）</div>
+        <div class="ba-cell highlight">低い（すぐ作り直せる）</div>
+      </div>
+      <div class="ba-row">
+        <div class="ba-cell">重要スキル</div>
+        <div class="ba-cell">コーディング力</div>
+        <div class="ba-cell highlight">課題発見力</div>
+      </div>
+      <div class="ba-row">
+        <div class="ba-cell">検証速度</div>
+        <div class="ba-cell">遅い</div>
+        <div class="ba-cell highlight">速い</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 19: ウケるアプリ案の条件 -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="では、ウケるアプリ案にはどんな条件があるのか。5つあります。まず、誰の面倒を減らすかが明確であること。使う瞬間が具体的であること。お金を払う理由があること。SNSで説明しやすいこと。そして、1週間でMVPにできること。この5つを満たすアイデアは、高い確率で反応がもらえます。">
+  <div class="slide-inner">
+    <p class="label">Criteria</p>
+    <h2>ウケるアプリ案の<span class="em-brand">5つの条件</span></h2>
+    <div class="g5" style="margin-top:2.5rem">
+      <div class="card" style="text-align:center;padding:2rem 1rem">
+        <div class="num" style="font-size:2.2rem">01</div>
+        <p class="sub-sm" style="font-size:1rem;font-weight:600;color:var(--text)">誰の面倒を<br>減らすかが明確</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem 1rem">
+        <div class="num" style="font-size:2.2rem">02</div>
+        <p class="sub-sm" style="font-size:1rem;font-weight:600;color:var(--text)">使う瞬間が<br>具体的</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem 1rem">
+        <div class="num" style="font-size:2.2rem">03</div>
+        <p class="sub-sm" style="font-size:1rem;font-weight:600;color:var(--text)">お金を払う<br>理由がある</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem 1rem">
+        <div class="num" style="font-size:2.2rem">04</div>
+        <p class="sub-sm" style="font-size:1rem;font-weight:600;color:var(--text)">SNSで<br>説明しやすい</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem 1rem">
+        <div class="num" style="font-size:2.2rem">05</div>
+        <p class="sub-sm" style="font-size:1rem;font-weight:600;color:var(--text)">1週間で<br>MVPにできる</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 20: 良いアイデアの合言葉 -->
+<!-- ============================================ -->
+<div class="slide bg-dark" data-notes="ここで、今日一番覚えてほしいフレーズをお伝えします。良い個人開発アイデアは、すごい技術ではなく、誰かの小さな面倒を確実に減らすところから始まります。「すごい」と言われるより「それ欲しい」と言われるアイデアの方が、ずっと強い。「あ、それ私も欲しい」——この一言が出るアイデアを目指しましょう。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Key Message</p>
+    <h2 style="font-size:clamp(2.4rem,5vw,3.6rem)">「すごい」より、<br><span class="em-brand">「それ欲しい」</span></h2>
+    <p class="sub" style="text-align:center;margin:1.5rem auto">
+      良い個人開発アイデアは、すごい技術ではなく、<br>誰かの小さな面倒を確実に減らすところから始まります。
+    </p>
+    <div class="quote-box" style="max-width:600px;margin:2.5rem auto 0;text-align:center;font-size:1.6rem">
+      <span class="em-brand">「あ、それ私も欲しい。」</span><br>
+      <span style="font-size:1.1rem;font-weight:400;color:var(--text-sub)">この一言が出るアイデアは強い。</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 21: 小さく作ることの重要性 -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="最初から大きく作る必要はありません。最初のMVPに必要なのは、これだけです。1画面、1入力、1出力、1つの課題、1人の明確なユーザー。この「5つの1」を覚えてください。完璧なものを作るのではなく、最小のものを最速で作って、誰かに見せること。それが個人開発の正しいスタートです。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">MVP Design</p>
+    <h2>最初から<span class="em-brand">大きく作らない</span></h2>
+    <p class="sub" style="text-align:center;margin:1rem auto">最初のMVPは、これで十分です。</p>
+    <div class="g5" style="margin-top:2.5rem;max-width:900px;margin-left:auto;margin-right:auto">
+      <div class="card" style="text-align:center;padding:2rem .8rem">
+        <div style="font-size:2.8rem;font-weight:800;margin-bottom:.4rem;color:var(--brand);font-family:var(--en)">1</div>
+        <p style="font-size:1.1rem;font-weight:700">画面</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem .8rem">
+        <div style="font-size:2.8rem;font-weight:800;margin-bottom:.4rem;color:var(--brand);font-family:var(--en)">1</div>
+        <p style="font-size:1.1rem;font-weight:700">入力</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem .8rem">
+        <div style="font-size:2.8rem;font-weight:800;margin-bottom:.4rem;color:var(--brand);font-family:var(--en)">1</div>
+        <p style="font-size:1.1rem;font-weight:700">出力</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem .8rem">
+        <div style="font-size:2.8rem;font-weight:800;margin-bottom:.4rem;color:var(--brand);font-family:var(--en)">1</div>
+        <p style="font-size:1.1rem;font-weight:700">課題</p>
+      </div>
+      <div class="card" style="text-align:center;padding:2rem .8rem">
+        <div style="font-size:2.8rem;font-weight:800;margin-bottom:.4rem;color:var(--brand);font-family:var(--en)">1</div>
+        <p style="font-size:1.1rem;font-weight:700">ユーザー</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 22: VibeGenieの価値 -->
+<!-- ============================================ -->
+<div class="slide bg-warm" data-notes="VibeGenieの価値を改めて整理すると、作る前に問いを整理する。思いつきを企画にする。企画をMVPにする。MVPを開発プロンプトにする。開発プロンプトをアプリにつなげる。この一連の流れを支援するのがVibeGenieです。AI時代に価値があるのは、作れる人ではなく、作るべきものを見つけられる人です。">
+  <div class="slide-inner">
+    <p class="label">Value</p>
+    <h2>VibeGenieは<br><span class="em-brand">「作る前」</span>を支援する</h2>
+    <div class="timeline" style="margin-top:2rem">
+      <div class="tl-item"><div class="tl-dot">1</div><div class="tl-text"><h4>作る前に、問いを整理する</h4></div></div>
+      <div class="tl-item"><div class="tl-dot">2</div><div class="tl-text"><h4>思いつきを、企画にする</h4></div></div>
+      <div class="tl-item"><div class="tl-dot">3</div><div class="tl-text"><h4>企画を、MVPにする</h4></div></div>
+      <div class="tl-item"><div class="tl-dot">4</div><div class="tl-text"><h4>MVPを、開発プロンプトにする</h4></div></div>
+      <div class="tl-item"><div class="tl-dot">5</div><div class="tl-text"><h4>開発プロンプトを、アプリにつなげる</h4></div></div>
+    </div>
+    <div class="quote-box" style="margin-top:2rem;text-align:center">
+      AI時代に価値があるのは、作れる人ではなく、<br><strong>作るべきものを見つけられる人です。</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 23: 今日のまとめ -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="今日のまとめです。5つのポイントを振り返りましょう。1つ目、AIで作れる時代になった。2つ目、だからこそ「何を作るか」が重要になる。3つ目、アイデアは才能ではなく、問いの設計で見つけられる。4つ目、VibeGenieは作りたいものを見つけるためのサービス。5つ目、小さく作って、早く試すことが大切。今日の講義が、皆さんの個人開発の第一歩になれば嬉しいです。">
+  <div class="slide-inner">
+    <p class="label">Summary</p>
+    <h2>今日のまとめ</h2>
+    <div class="item-list" style="max-width:700px">
+      <div class="item"><div class="item-dot"></div><strong>AIで作れる時代になった</strong></div>
+      <div class="item"><div class="item-dot"></div>だからこそ<strong>「何を作るか」が重要</strong>になる</div>
+      <div class="item"><div class="item-dot"></div>アイデアは才能ではなく、<strong>問いの設計</strong>で見つけられる</div>
+      <div class="item"><div class="item-dot"></div>VibeGenieは、<strong>作りたいものを見つける</strong>ためのサービス</div>
+      <div class="item"><div class="item-dot"></div><strong>小さく作って、早く試す</strong>ことが大切</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 24: 明日からできる3ステップ -->
+<!-- ============================================ -->
+<div class="slide bg-alt" data-notes="最後に、明日からできる3ステップをお伝えします。ステップ1、最近面倒だったことを1つ書く。さっきのワークで考えたことでOKです。ステップ2、その面倒を感じている人を具体化する。自分だけでなく、他にも同じことで困っている人はいないか考えてみてください。ステップ3、1画面・1入力・1出力のMVPにしてみる。CodexやClaude Codeで、まず最小のものを作ってみましょう。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Action Plan</p>
+    <h2>明日からできる<span class="em-brand">3ステップ</span></h2>
+    <div class="g3" style="max-width:960px;margin:2.5rem auto 0">
+      <div class="card" style="padding:2.5rem 1.5rem;text-align:center;border:2.5px solid var(--brand-light)">
+        <div class="num" style="color:var(--brand)">01</div>
+        <h3>最近面倒だったことを<br><span class="em-brand">1つ書く</span></h3>
+        <p class="sub-sm" style="margin-top:.8rem">さっきのワークで<br>考えたことでOK</p>
+      </div>
+      <div class="card" style="padding:2.5rem 1.5rem;text-align:center;border:2.5px solid var(--brand-light)">
+        <div class="num" style="color:var(--brand)">02</div>
+        <h3>その面倒を感じている人を<br><span class="em-brand">具体化する</span></h3>
+        <p class="sub-sm" style="margin-top:.8rem">同じことで困っている人は<br>他にもいないか？</p>
+      </div>
+      <div class="card" style="padding:2.5rem 1.5rem;text-align:center;border:2.5px solid var(--brand-light)">
+        <div class="num" style="color:var(--brand)">03</div>
+        <h3>1画面・1入力・1出力の<br><span class="em-brand">MVPにする</span></h3>
+        <p class="sub-sm" style="margin-top:.8rem">Codex / Claude Code で<br>まず最小のものを作る</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 25: 最後の問い -->
+<!-- ============================================ -->
+<div class="slide bg-dark" data-notes="最後に、皆さんにもう1つ問いを投げかけます。あなたが最近「ちょっと面倒だな」と思ったことは何ですか？ その小さな不満が、次の個人開発アイデアの種かもしれません。今日の講義をきっかけに、ぜひ1つでもアイデアを形にしてみてください。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Final Question</p>
+    <h2 style="font-size:clamp(2rem,4.5vw,3rem);max-width:800px;margin:0 auto">あなたが最近<br>「ちょっと面倒だな」と<br>思ったことは<span class="em-brand">何ですか？</span></h2>
+    <p class="sub" style="text-align:center;margin:2.5rem auto 0;font-size:1.35rem">
+      その小さな不満が、<br>次の個人開発アイデアの種かもしれません。
+    </p>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 26: CTA -->
+<!-- ============================================ -->
+<div class="slide bg-warm" data-notes="VibeGenieに興味を持っていただけた方は、ぜひ試してみてください。まずは1つアイデアを生成してみる。MVPに落としてみる。Codex、Claude Code、Cursorに渡してみる。小さく作って、誰かに見せてみる。この4つのステップで、皆さんの個人開発がスタートできます。詳細はリンクからどうぞ。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Get Started</p>
+    <h2>🪔 VibeGenieで、<br><span class="em-brand">最初のアプリ案</span>を見つけよう</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:760px;margin:2.5rem auto 0;text-align:left">
+      <div class="card" style="display:flex;align-items:center;gap:1rem;padding:1.5rem 1.8rem"><div class="item-dot" style="margin:0"></div><span style="font-size:1.15rem">まずは1つ、アイデアを生成してみる</span></div>
+      <div class="card" style="display:flex;align-items:center;gap:1rem;padding:1.5rem 1.8rem"><div class="item-dot" style="margin:0"></div><span style="font-size:1.15rem">MVPに落としてみる</span></div>
+      <div class="card" style="display:flex;align-items:center;gap:1rem;padding:1.5rem 1.8rem"><div class="item-dot" style="margin:0"></div><span style="font-size:1.15rem">Codex / Claude Code / Cursorに渡す</span></div>
+      <div class="card" style="display:flex;align-items:center;gap:1rem;padding:1.5rem 1.8rem"><div class="item-dot" style="margin:0"></div><span style="font-size:1.15rem">小さく作って、誰かに見せてみる</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- SLIDE 27: Q&A -->
+<!-- ============================================ -->
+<div class="slide bg-cream" data-notes="ここからはQ&Aの時間です。質問がある方は、チャット欄に書いてください。どんなことでも結構です。個人開発のアイデア出しについて、VibeGenieについて、AI開発ツールの使い方について、何でもお気軽にどうぞ。本日はご参加いただき、ありがとうございました。">
+  <div class="slide-inner" style="text-align:center">
+    <p class="label">Q&amp;A</p>
+    <h2 style="font-size:clamp(2.8rem,6vw,4.5rem)">Q&amp;A</h2>
+    <p class="sub" style="text-align:center;margin:2rem auto 0;font-size:1.5rem">ご質問をどうぞ</p>
+    <p class="sub" style="text-align:center;margin:1rem auto 0;font-size:1.1rem">チャット欄にお気軽にどうぞ</p>
+  </div>
+</div>
+
+</div><!-- end deck -->
+
+<!-- CONTROLS -->
+<div class="controls">
+  <button class="ctrl-btn" onclick="prevSlide()" title="前へ (←)">‹</button>
+  <button class="ctrl-btn" onclick="nextSlide()" title="次へ (→)">›</button>
+  <button class="ctrl-btn" onclick="toggleNotes()" title="スピーカーノート (N)" style="font-size:.7rem;font-weight:700">N</button>
+</div>
+
+<div class="notes" id="notes">
+  <div class="notes-label">Speaker Notes</div>
+  <div id="notes-text"></div>
+</div>
+
+<div class="slide-counter" id="counter"></div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+let notesVisible = false;
+
+function showSlide(n) {
+  slides.forEach((s, i) => {
+    s.classList.remove('active', 'prev');
+    if (i === n) s.classList.add('active');
+    else if (i < n) s.classList.add('prev');
+  });
+  current = n;
+  document.getElementById('progress').style.width = ((n / (slides.length - 1)) * 100) + '%';
+  document.getElementById('counter').textContent = (n + 1) + ' / ' + slides.length;
+  document.getElementById('notes-text').textContent = slides[n].dataset.notes || '';
+}
+
+function nextSlide() { if (current < slides.length - 1) showSlide(current + 1); }
+function prevSlide() { if (current > 0) showSlide(current - 1); }
+function toggleNotes() {
+  notesVisible = !notesVisible;
+  document.getElementById('notes').classList.toggle('show', notesVisible);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  if (e.key === 'n' || e.key === 'N') toggleNotes();
+});
+
+// Touch support
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+});
+
+showSlide(0);
+</script>
+
+</body>
+</html>
